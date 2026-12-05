@@ -1,5 +1,6 @@
 package com.linche0419.gomoku;
 
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -17,14 +18,14 @@ public class BoardPanel extends JPanel {
 
 	// 棋盘状态：0 = 空，1 = 黑棋，2 = 白棋
 	private final int[][] board = new int[BOARD_SIZE][BOARD_SIZE];
-	private int currentPlayer = 1; // 1 = 黑棋先手
+	private int currentPlayer = 1;  // 1 = 黑棋先手
+	private boolean gameOver = false; // 游戏是否结束
 
 	public BoardPanel() {
 		int size = (BOARD_SIZE - 1) * CELL_SIZE + MARGIN * 2;
 		setPreferredSize(new Dimension(size, size));
 		setBackground(new Color(230, 180, 110)); // 木色背景
 
-		// 给棋盘添加鼠标点击监听
 		addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
@@ -35,6 +36,11 @@ public class BoardPanel extends JPanel {
 
 	/** 根据鼠标坐标落子 */
 	private void placePiece(int mouseX, int mouseY) {
+		// 游戏已结束，不能再落子
+		if (gameOver) {
+			return;
+		}
+
 		// 判断点击是否在棋盘范围内
 		int start = MARGIN - CELL_SIZE / 2;
 		int end = MARGIN + (BOARD_SIZE - 1) * CELL_SIZE + CELL_SIZE / 2;
@@ -51,11 +57,41 @@ public class BoardPanel extends JPanel {
 			return;
 		}
 
-		// 落子并切换玩家
+		// 落子
 		board[row][col] = currentPlayer;
-		currentPlayer = (currentPlayer == 1) ? 2 : 1;
 
-		repaint(); // 请求重新绘制
+		// 判断是否五连获胜
+		if (WinChecker.checkWin(board, row, col, currentPlayer)) {
+			gameOver = true;
+			repaint();
+			String winner = (currentPlayer == 1) ? "黑棋" : "白棋";
+			JOptionPane.showMessageDialog(this, winner + "获胜！");
+			return;
+		}
+
+		// 判断是否平局（棋盘下满）
+		if (isBoardFull()) {
+			gameOver = true;
+			repaint();
+			JOptionPane.showMessageDialog(this, "平局！");
+			return;
+		}
+
+		// 切换玩家
+		currentPlayer = (currentPlayer == 1) ? 2 : 1;
+		repaint();
+	}
+
+	/** 棋盘是否已经下满 */
+	private boolean isBoardFull() {
+		for (int[] row : board) {
+			for (int cell : row) {
+				if (cell == 0) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	@Override
