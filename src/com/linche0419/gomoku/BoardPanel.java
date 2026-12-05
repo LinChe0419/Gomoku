@@ -16,9 +16,11 @@ public class BoardPanel extends JPanel {
 	public static final int CELL_SIZE = 40;    // 每格 40 像素
 	public static final int MARGIN = 30;       // 棋盘四周留白
 
-	// 棋盘状态：0 = 空，1 = 黑棋，2 = 白棋
+	// 棋盘状态：0 = 空，1 = 黑棋（玩家），2 = 白棋（AI）
 	private final int[][] board = new int[BOARD_SIZE][BOARD_SIZE];
-	private int currentPlayer = 1;  // 1 = 黑棋先手
+	private final GreedyAI ai = new GreedyAI(2); // AI 执白棋
+
+	private int currentPlayer = 1;   // 玩家执黑先手
 	private boolean gameOver = false; // 游戏是否结束
 
 	public BoardPanel() {
@@ -34,10 +36,10 @@ public class BoardPanel extends JPanel {
 		});
 	}
 
-	/** 根据鼠标坐标落子 */
+	/** 玩家点击落子 */
 	private void placePiece(int mouseX, int mouseY) {
-		// 游戏已结束，不能再落子
-		if (gameOver) {
+		// 只有轮到玩家（黑棋）时才能落子
+		if (gameOver || currentPlayer != 1) {
 			return;
 		}
 
@@ -57,19 +59,17 @@ public class BoardPanel extends JPanel {
 			return;
 		}
 
-		// 落子
-		board[row][col] = currentPlayer;
+		// 玩家落黑棋
+		board[row][col] = 1;
 
-		// 判断是否五连获胜
-		if (WinChecker.checkWin(board, row, col, currentPlayer)) {
+		// 判断玩家是否获胜
+		if (WinChecker.checkWin(board, row, col, 1)) {
 			gameOver = true;
 			repaint();
-			String winner = (currentPlayer == 1) ? "黑棋" : "白棋";
-			JOptionPane.showMessageDialog(this, winner + "获胜！");
+			JOptionPane.showMessageDialog(this, "恭喜，你获胜了！");
 			return;
 		}
 
-		// 判断是否平局（棋盘下满）
 		if (isBoardFull()) {
 			gameOver = true;
 			repaint();
@@ -77,8 +77,46 @@ public class BoardPanel extends JPanel {
 			return;
 		}
 
-		// 切换玩家
-		currentPlayer = (currentPlayer == 1) ? 2 : 1;
+		// 轮到 AI 落子
+		currentPlayer = 2;
+		repaint();
+		aiMove();
+	}
+
+	/** AI 落子 */
+	private void aiMove() {
+		if (gameOver) {
+			return;
+		}
+
+		int[] move = ai.chooseMove(board);
+		if (move == null) {
+			gameOver = true;
+			repaint();
+			JOptionPane.showMessageDialog(this, "平局！");
+			return;
+		}
+
+		// AI 落白棋
+		board[move[0]][move[1]] = 2;
+
+		// 判断 AI 是否获胜
+		if (WinChecker.checkWin(board, move[0], move[1], 2)) {
+			gameOver = true;
+			repaint();
+			JOptionPane.showMessageDialog(this, "AI（白棋）获胜！");
+			return;
+		}
+
+		if (isBoardFull()) {
+			gameOver = true;
+			repaint();
+			JOptionPane.showMessageDialog(this, "平局！");
+			return;
+		}
+
+		// 轮回到玩家
+		currentPlayer = 1;
 		repaint();
 	}
 
