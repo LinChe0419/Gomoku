@@ -6,9 +6,11 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.Point2D;
 
 public class BoardPanel extends JPanel {
 
@@ -159,7 +161,7 @@ public class BoardPanel extends JPanel {
 			}
 		}
 
-		// 3. 画棋子
+		// 3. 画棋子（径向渐变，立体质感）
 		int radius = (int) (CELL_SIZE * 0.4); // 棋子半径 = 16
 		for (int row = 0; row < BOARD_SIZE; row++) {
 			for (int col = 0; col < BOARD_SIZE; col++) {
@@ -170,15 +172,25 @@ public class BoardPanel extends JPanel {
 				int x = MARGIN + col * CELL_SIZE;
 				int y = MARGIN + row * CELL_SIZE;
 
+				// 高光点位于棋子左上方，营造受光效果
+				Point2D center = new Point2D.Float(
+						x - radius * 0.35f, y - radius * 0.35f);
+
 				if (piece == 1) {
-					// 黑棋
-					g2.setColor(Color.BLACK);
+					// 黑棋：深灰高光 → 纯黑边缘
+					g2.setPaint(new RadialGradientPaint(
+							center, radius * 1.3f,
+							new float[] { 0f, 1f },
+							new Color[] { new Color(120, 120, 120), new Color(10, 10, 10) }));
 					g2.fillOval(x - radius, y - radius, radius * 2, radius * 2);
 				} else {
-					// 白棋（白底 + 黑边）
-					g2.setColor(Color.WHITE);
+					// 白棋：白色高光 → 浅灰边缘
+					g2.setPaint(new RadialGradientPaint(
+							center, radius * 1.3f,
+							new float[] { 0f, 1f },
+							new Color[] { Color.WHITE, new Color(190, 190, 190) }));
 					g2.fillOval(x - radius, y - radius, radius * 2, radius * 2);
-					g2.setColor(Color.BLACK);
+					g2.setColor(new Color(130, 130, 130));
 					g2.drawOval(x - radius, y - radius, radius * 2, radius * 2);
 				}
 			}
