@@ -1,5 +1,6 @@
 package com.linche0419.gomoku;
 
+import javax.imageio.ImageIO;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.Timer;
@@ -7,11 +8,14 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Point2D;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -30,12 +34,26 @@ public class BoardPanel extends JPanel {
 	private int currentPlayer = 1;    // 人机模式：1 = 玩家黑棋
 	private boolean gameOver = false; // 游戏是否结束
 	private boolean pvpMode = false;  // false = 人机对战，true = 双人对战
+	private boolean nailongMode = false; // 奶龙彩蛋模式（仅双人模式可触发）
+	private int winner = 0;           // 0 = 无，1 = 黑棋，2 = 白棋
 	private Consumer<String> statusListener; // 状态栏回调
+
+	// 奶龙模式背景图（初始 / 十回合 / 白胜 / 黑胜）
+	private Image nailongInitialBg;
+	private Image nailongMidBg;
+	private Image nailongWhiteWinBg;
+	private Image nailongBlackWinBg;
 
 	public BoardPanel() {
 		int size = (BOARD_SIZE - 1) * CELL_SIZE + MARGIN * 2;
 		setPreferredSize(new Dimension(size, size));
 		setBackground(new Color(230, 180, 110)); // 木色背景
+
+		// 加载奶龙模式背景图（文件不存在时为 null，不影响正常游戏）
+		nailongInitialBg = loadImage("res/images/nailong_initial");
+		nailongMidBg = loadImage("res/images/nailong_mid");
+		nailongWhiteWinBg = loadImage("res/images/nailong_white_win");
+		nailongBlackWinBg = loadImage("res/images/nailong_black_win");
 
 		addMouseListener(new MouseAdapter() {
 			@Override
@@ -43,6 +61,22 @@ public class BoardPanel extends JPanel {
 				placePiece(e.getX(), e.getY());
 			}
 		});
+	}
+
+	/** 尝试加载 png / jpg / jpeg 格式的图片 */
+	private Image loadImage(String basePath) {
+		String[] extensions = { ".png", ".jpg", ".jpeg" };
+		for (String ext : extensions) {
+			File file = new File(basePath + ext);
+			if (file.exists()) {
+				try {
+					return ImageIO.read(file);
+				} catch (IOException e) {
+					System.err.println("背景图片加载失败: " + file.getPath());
+				}
+			}
+		}
+		return null;
 	}
 
 	/** 设置状态栏回调（由 Main 传入 JLabel 的 setText 方法） */
@@ -54,7 +88,19 @@ public class BoardPanel extends JPanel {
 	/** 切换对战模式并重新开始：true = 双人对战，false = 人机对战 */
 	public void setPvpMode(boolean pvp) {
 		this.pvpMode = pvp;
+		this.nailongMode = false;
 		reset();
+	}
+
+	/** 彩蛋：进入奶龙模式（仅双人模式下可用，双击状态栏触发） */
+	public void enterNailongMode() {
+		if (!pvpMode || nailongMode) {
+			return;
+		}
+		nailongMode = true;
+		reset();
+		updateStatus("🐉 奶龙模式启动！");
+		JOptionPane.showMessageDialog(this, "🐉 奶龙模式启动！\n准备好接受奶龙的凝视了吗？");
 	}
 
 	/** 更新底部状态栏 */
@@ -72,7 +118,7 @@ public class BoardPanel extends JPanel {
 		return "轮到你了（黑棋）";
 	}
 
-	/** 重新开始：清空棋盘和历史 */
+	/** 重新开始：清空棋盘和历史（奶龙模式保持不变） */
 	public void reset() {
 		for (int row = 0; row < BOARD_SIZE; row++) {
 			for (int col = 0; col < BOARD_SIZE; col++) {
@@ -82,6 +128,7 @@ public class BoardPanel extends JPanel {
 		moveHistory.clear();
 		currentPlayer = 1;
 		gameOver = false;
+		winner = 0;
 		updateStatus(currentTurnText());
 		repaint();
 	}
@@ -109,6 +156,7 @@ public class BoardPanel extends JPanel {
 		}
 
 		gameOver = false;
+		winner = 0;
 		updateStatus(currentTurnText());
 		repaint();
 	}
@@ -152,13 +200,21 @@ public class BoardPanel extends JPanel {
 		// 判断是否五连获胜
 		if (WinChecker.checkWin(board, row, col, piece)) {
 			gameOver = true;
+			winner = piece;
 			repaint();
-			String winner = (piece == 1) ? "黑棋" : "白棋";
-			updateStatus(winner + "获胜！");
-			SoundPlayer.play(piece == 1
-					? "res/sounds/black_win.wav"
-					: "res/sounds/white_win.wav");
-			JOptionPane.showMessageDialog(this, winner + "获胜！");
+			String winnerName = (piece == 1) ? "黑棋" : "白棋";
+			updateStatus(winnerName + "获胜！");
+
+			// 奶龙模式下，黑白胜利音效统一使用白棋胜利音效
+			if (nailongMode) {
+				SoundPlayer.play("res/sounds/white_win.wav");
+			} else {
+				SoundPlayer.play(piece == 1
+						? "res/sounds/black_win.wav"
+						: "res/sounds/white_win.wav");
+			}
+
+			JOptionPane.showMessageDialog(this, winnerName + "获胜！");
 			return;
 		}
 
@@ -211,6 +267,7 @@ public class BoardPanel extends JPanel {
 		// 判断 AI 是否获胜
 		if (WinChecker.checkWin(board, move[0], move[1], 2)) {
 			gameOver = true;
+			winner = 2;
 			repaint();
 			updateStatus("白棋（AI）获胜！");
 			SoundPlayer.play("res/sounds/white_win.wav");
@@ -244,6 +301,26 @@ public class BoardPanel extends JPanel {
 		return true;
 	}
 
+	/** 根据当前状态选择奶龙模式背景 */
+	private Image selectBackground() {
+		if (!nailongMode) {
+			return null;
+		}
+		if (gameOver) {
+			if (winner == 1) {
+				return nailongBlackWinBg;
+			}
+			if (winner == 2) {
+				return nailongWhiteWinBg;
+			}
+		}
+		// 双方各下 10 手，共 20 步后切换背景
+		if (moveHistory.size() >= 20) {
+			return nailongMidBg;
+		}
+		return nailongInitialBg;
+	}
+
 	@Override
 	protected void paintComponent(Graphics g) {
 		super.paintComponent(g);
@@ -251,6 +328,12 @@ public class BoardPanel extends JPanel {
 		Graphics2D g2 = (Graphics2D) g;
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
 				RenderingHints.VALUE_ANTIALIAS_ON);
+
+		// 0. 奶龙模式背景
+		Image background = selectBackground();
+		if (background != null) {
+			g2.drawImage(background, 0, 0, getWidth(), getHeight(), null);
+		}
 
 		// 1. 画棋盘线
 		g2.setColor(Color.BLACK);

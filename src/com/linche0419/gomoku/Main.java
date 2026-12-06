@@ -13,6 +13,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class Main {
 
@@ -29,6 +31,16 @@ public class Main {
 		statusLabel.setFont(new Font("微软雅黑", Font.PLAIN, 16));
 		statusLabel.setBorder(new EmptyBorder(8, 0, 8, 0));
 		boardPanel.setStatusListener(statusLabel::setText);
+
+		// 彩蛋：双人模式下双击底部状态栏，进入奶龙模式
+		statusLabel.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				if (e.getClickCount() == 2) {
+					boardPanel.enterNailongMode();
+				}
+			}
+		});
 
 		JMenuBar menuBar = new JMenuBar();
 
