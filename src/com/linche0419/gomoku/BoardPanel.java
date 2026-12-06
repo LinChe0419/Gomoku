@@ -22,13 +22,14 @@ public class BoardPanel extends JPanel {
 	public static final int CELL_SIZE = 40;    // 每格 40 像素
 	public static final int MARGIN = 30;       // 棋盘四周留白
 
-	// 棋盘状态：0 = 空，1 = 黑棋（玩家），2 = 白棋（AI）
+	// 棋盘状态：0 = 空，1 = 黑棋，2 = 白棋
 	private final int[][] board = new int[BOARD_SIZE][BOARD_SIZE];
 	private final List<int[]> moveHistory = new ArrayList<>(); // 落子历史（悔棋用）
 	private final GreedyAI ai = new GreedyAI(2); // AI 执白棋
 
-	private int currentPlayer = 1;   // 玩家执黑先手
+	private int currentPlayer = 1;    // 人机模式：1 = 玩家黑棋
 	private boolean gameOver = false; // 游戏是否结束
+	private boolean pvpMode = false;  // false = 人机对战，true = 双人对战
 	private Consumer<String> statusListener; // 状态栏回调
 
 	public BoardPanel() {
@@ -47,7 +48,13 @@ public class BoardPanel extends JPanel {
 	/** 设置状态栏回调（由 Main 传入 JLabel 的 setText 方法） */
 	public void setStatusListener(Consumer<String> listener) {
 		this.statusListener = listener;
-		updateStatus("轮到你了（黑棋）");
+		updateStatus(currentTurnText());
+	}
+
+	/** 切换对战模式并重新开始：true = 双人对战，false = 人机对战 */
+	public void setPvpMode(boolean pvp) {
+		this.pvpMode = pvp;
+		reset();
 	}
 
 	/** 更新底部状态栏 */
@@ -55,6 +62,14 @@ public class BoardPanel extends JPanel {
 		if (statusListener != null) {
 			statusListener.accept(text);
 		}
+	}
+
+	/** 当前回合的提示文字 */
+	private String currentTurnText() {
+		if (pvpMode) {
+			return (currentPlayer == 1) ? "轮到黑棋" : "轮到白棋";
+		}
+		return "轮到你了（黑棋）";
 	}
 
 	/** 重新开始：清空棋盘和历史 */
@@ -67,32 +82,44 @@ public class BoardPanel extends JPanel {
 		moveHistory.clear();
 		currentPlayer = 1;
 		gameOver = false;
-		updateStatus("轮到你了（黑棋）");
+		updateStatus(currentTurnText());
 		repaint();
 	}
 
-	/** 悔棋：撤销玩家和 AI 各一步（最多两步） */
+	/** 悔棋 */
 	public void undo() {
 		if (moveHistory.isEmpty()) {
 			return;
 		}
 
-		int steps = Math.min(2, moveHistory.size());
-		for (int i = 0; i < steps; i++) {
+		if (pvpMode) {
+			// 双人模式：只撤销上一步，并轮到被撤销棋子的那一方
 			int[] move = moveHistory.remove(moveHistory.size() - 1);
+			int piece = board[move[0]][move[1]];
 			board[move[0]][move[1]] = 0;
+			currentPlayer = piece;
+		} else {
+			// 人机模式：撤销玩家和 AI 各一步
+			int steps = Math.min(2, moveHistory.size());
+			for (int i = 0; i < steps; i++) {
+				int[] move = moveHistory.remove(moveHistory.size() - 1);
+				board[move[0]][move[1]] = 0;
+			}
+			currentPlayer = 1;
 		}
 
-		currentPlayer = 1;
 		gameOver = false;
-		updateStatus("轮到你了（黑棋）");
+		updateStatus(currentTurnText());
 		repaint();
 	}
 
 	/** 玩家点击落子 */
 	private void placePiece(int mouseX, int mouseY) {
-		// 只有轮到玩家（黑棋）时才能落子
-		if (gameOver || currentPlayer != 1) {
+		if (gameOver) {
+			return;
+		}
+		// 人机模式只允许玩家（黑棋）落子；双人模式双方都能落子
+		if (!pvpMode && currentPlayer != 1) {
 			return;
 		}
 
@@ -112,19 +139,30 @@ public class BoardPanel extends JPanel {
 			return;
 		}
 
-		// 玩家落黑棋
-		board[row][col] = 1;
+		// 当前落子方
+		int piece = currentPlayer;
+		board[row][col] = piece;
 		moveHistory.add(new int[] { row, col });
 
-		// 判断玩家是否获胜
-		if (WinChecker.checkWin(board, row, col, 1)) {
+		// 音效：双人模式双方都播放；人机模式只播放玩家的落子
+		if (pvpMode || piece == 1) {
+			SoundPlayer.play("res/sounds/place.wav");
+		}
+
+		// 判断是否五连获胜
+		if (WinChecker.checkWin(board, row, col, piece)) {
 			gameOver = true;
 			repaint();
-			updateStatus("恭喜，你赢了！");
-			JOptionPane.showMessageDialog(this, "恭喜，你获胜了！");
+			String winner = (piece == 1) ? "黑棋" : "白棋";
+			updateStatus(winner + "获胜！");
+			SoundPlayer.play(piece == 1
+					? "res/sounds/black_win.wav"
+					: "res/sounds/white_win.wav");
+			JOptionPane.showMessageDialog(this, winner + "获胜！");
 			return;
 		}
 
+		// 判断是否平局
 		if (isBoardFull()) {
 			gameOver = true;
 			repaint();
@@ -133,19 +171,26 @@ public class BoardPanel extends JPanel {
 			return;
 		}
 
-		// 轮到 AI：延迟 300 毫秒落子，让“AI 思考中”显示出来
-		currentPlayer = 2;
-		updateStatus("AI 思考中…");
-		repaint();
+		if (pvpMode) {
+			// 双人模式：换另一方继续
+			currentPlayer = (currentPlayer == 1) ? 2 : 1;
+			updateStatus(currentTurnText());
+			repaint();
+		} else {
+			// 人机模式：轮到 AI（延迟 800ms）
+			currentPlayer = 2;
+			updateStatus("AI 思考中…");
+			repaint();
 
-		Timer timer = new Timer(500, e -> aiMove());
-		timer.setRepeats(false);
-		timer.start();
+			Timer timer = new Timer(800, e -> aiMove());
+			timer.setRepeats(false);
+			timer.start();
+		}
 	}
 
-	/** AI 落子 */
+	/** AI 落子（仅人机模式使用） */
 	private void aiMove() {
-		// 如果游戏已结束，或者期间玩家悔棋/重开了，就取消这次 AI 落子
+		// 如果游戏已结束，或期间玩家悔棋/重开了，就取消这次 AI 落子
 		if (gameOver || currentPlayer != 2) {
 			return;
 		}
@@ -167,8 +212,9 @@ public class BoardPanel extends JPanel {
 		if (WinChecker.checkWin(board, move[0], move[1], 2)) {
 			gameOver = true;
 			repaint();
-			updateStatus("AI（白棋）获胜！");
-			JOptionPane.showMessageDialog(this, "AI（白棋）获胜！");
+			updateStatus("白棋（AI）获胜！");
+			SoundPlayer.play("res/sounds/white_win.wav");
+			JOptionPane.showMessageDialog(this, "白棋（AI）获胜！");
 			return;
 		}
 

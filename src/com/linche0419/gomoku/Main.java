@@ -1,11 +1,13 @@
 package com.linche0419.gomoku;
 
 import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
@@ -28,15 +30,10 @@ public class Main {
 		statusLabel.setBorder(new EmptyBorder(8, 0, 8, 0));
 		boardPanel.setStatusListener(statusLabel::setText);
 
-		// 菜单栏
 		JMenuBar menuBar = new JMenuBar();
-		JMenu gameMenu = new JMenu("游戏 ▼");
-		gameMenu.setFont(new Font("微软雅黑", Font.BOLD, 14));
-		gameMenu.setOpaque(true);
-		gameMenu.setBackground(new Color(245, 245, 245));
-		gameMenu.setBorder(BorderFactory.createCompoundBorder(
-				BorderFactory.createLineBorder(new Color(100, 100, 100), 1),
-				BorderFactory.createEmptyBorder(3, 10, 3, 10)));
+
+		// ---------- 游戏菜单 ----------
+		JMenu gameMenu = createMenu("游戏 ▼");
 
 		JMenuItem restartItem = new JMenuItem("重新开始");
 		restartItem.addActionListener(e -> boardPanel.reset());
@@ -51,7 +48,25 @@ public class Main {
 		gameMenu.add(undoItem);
 		gameMenu.addSeparator();
 		gameMenu.add(exitItem);
+
+		// ---------- 模式菜单 ----------
+		JMenu modeMenu = createMenu("模式 ▼");
+
+		JRadioButtonMenuItem pveItem = new JRadioButtonMenuItem("人机对战", true);
+		JRadioButtonMenuItem pvpItem = new JRadioButtonMenuItem("双人对战");
+
+		ButtonGroup modeGroup = new ButtonGroup();
+		modeGroup.add(pveItem);
+		modeGroup.add(pvpItem);
+
+		pveItem.addActionListener(e -> boardPanel.setPvpMode(false));
+		pvpItem.addActionListener(e -> boardPanel.setPvpMode(true));
+
+		modeMenu.add(pveItem);
+		modeMenu.add(pvpItem);
+
 		menuBar.add(gameMenu);
+		menuBar.add(modeMenu);
 		frame.setJMenuBar(menuBar);
 
 		frame.add(boardPanel, BorderLayout.CENTER);
@@ -60,6 +75,18 @@ public class Main {
 		frame.pack();
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
+	}
+
+	/** 创建统一样式的菜单按钮（带边框，更醒目） */
+	private static JMenu createMenu(String text) {
+		JMenu menu = new JMenu(text);
+		menu.setFont(new Font("微软雅黑", Font.BOLD, 14));
+		menu.setOpaque(true);
+		menu.setBackground(new Color(245, 245, 245));
+		menu.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createLineBorder(new Color(100, 100, 100), 1),
+				BorderFactory.createEmptyBorder(3, 10, 3, 10)));
+		return menu;
 	}
 
 }
