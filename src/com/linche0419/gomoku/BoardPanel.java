@@ -2,6 +2,7 @@ package com.linche0419.gomoku;
 
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -11,6 +12,9 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 public class BoardPanel extends JPanel {
 
@@ -20,10 +24,12 @@ public class BoardPanel extends JPanel {
 
 	// 棋盘状态：0 = 空，1 = 黑棋（玩家），2 = 白棋（AI）
 	private final int[][] board = new int[BOARD_SIZE][BOARD_SIZE];
+	private final List<int[]> moveHistory = new ArrayList<>(); // 落子历史（悔棋用）
 	private final GreedyAI ai = new GreedyAI(2); // AI 执白棋
 
 	private int currentPlayer = 1;   // 玩家执黑先手
 	private boolean gameOver = false; // 游戏是否结束
+	private Consumer<String> statusListener; // 状态栏回调
 
 	public BoardPanel() {
 		int size = (BOARD_SIZE - 1) * CELL_SIZE + MARGIN * 2;
@@ -36,6 +42,51 @@ public class BoardPanel extends JPanel {
 				placePiece(e.getX(), e.getY());
 			}
 		});
+	}
+
+	/** 设置状态栏回调（由 Main 传入 JLabel 的 setText 方法） */
+	public void setStatusListener(Consumer<String> listener) {
+		this.statusListener = listener;
+		updateStatus("轮到你了（黑棋）");
+	}
+
+	/** 更新底部状态栏 */
+	private void updateStatus(String text) {
+		if (statusListener != null) {
+			statusListener.accept(text);
+		}
+	}
+
+	/** 重新开始：清空棋盘和历史 */
+	public void reset() {
+		for (int row = 0; row < BOARD_SIZE; row++) {
+			for (int col = 0; col < BOARD_SIZE; col++) {
+				board[row][col] = 0;
+			}
+		}
+		moveHistory.clear();
+		currentPlayer = 1;
+		gameOver = false;
+		updateStatus("轮到你了（黑棋）");
+		repaint();
+	}
+
+	/** 悔棋：撤销玩家和 AI 各一步（最多两步） */
+	public void undo() {
+		if (moveHistory.isEmpty()) {
+			return;
+		}
+
+		int steps = Math.min(2, moveHistory.size());
+		for (int i = 0; i < steps; i++) {
+			int[] move = moveHistory.remove(moveHistory.size() - 1);
+			board[move[0]][move[1]] = 0;
+		}
+
+		currentPlayer = 1;
+		gameOver = false;
+		updateStatus("轮到你了（黑棋）");
+		repaint();
 	}
 
 	/** 玩家点击落子 */
@@ -63,11 +114,13 @@ public class BoardPanel extends JPanel {
 
 		// 玩家落黑棋
 		board[row][col] = 1;
+		moveHistory.add(new int[] { row, col });
 
 		// 判断玩家是否获胜
 		if (WinChecker.checkWin(board, row, col, 1)) {
 			gameOver = true;
 			repaint();
+			updateStatus("恭喜，你赢了！");
 			JOptionPane.showMessageDialog(this, "恭喜，你获胜了！");
 			return;
 		}
@@ -75,19 +128,25 @@ public class BoardPanel extends JPanel {
 		if (isBoardFull()) {
 			gameOver = true;
 			repaint();
+			updateStatus("平局！");
 			JOptionPane.showMessageDialog(this, "平局！");
 			return;
 		}
 
-		// 轮到 AI 落子
+		// 轮到 AI：延迟 300 毫秒落子，让“AI 思考中”显示出来
 		currentPlayer = 2;
+		updateStatus("AI 思考中…");
 		repaint();
-		aiMove();
+
+		Timer timer = new Timer(500, e -> aiMove());
+		timer.setRepeats(false);
+		timer.start();
 	}
 
 	/** AI 落子 */
 	private void aiMove() {
-		if (gameOver) {
+		// 如果游戏已结束，或者期间玩家悔棋/重开了，就取消这次 AI 落子
+		if (gameOver || currentPlayer != 2) {
 			return;
 		}
 
@@ -95,17 +154,20 @@ public class BoardPanel extends JPanel {
 		if (move == null) {
 			gameOver = true;
 			repaint();
+			updateStatus("平局！");
 			JOptionPane.showMessageDialog(this, "平局！");
 			return;
 		}
 
 		// AI 落白棋
 		board[move[0]][move[1]] = 2;
+		moveHistory.add(new int[] { move[0], move[1] });
 
 		// 判断 AI 是否获胜
 		if (WinChecker.checkWin(board, move[0], move[1], 2)) {
 			gameOver = true;
 			repaint();
+			updateStatus("AI（白棋）获胜！");
 			JOptionPane.showMessageDialog(this, "AI（白棋）获胜！");
 			return;
 		}
@@ -113,12 +175,14 @@ public class BoardPanel extends JPanel {
 		if (isBoardFull()) {
 			gameOver = true;
 			repaint();
+			updateStatus("平局！");
 			JOptionPane.showMessageDialog(this, "平局！");
 			return;
 		}
 
 		// 轮回到玩家
 		currentPlayer = 1;
+		updateStatus("轮到你了（黑棋）");
 		repaint();
 	}
 

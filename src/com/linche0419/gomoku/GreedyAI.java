@@ -1,4 +1,4 @@
-package com.linche0419.gomoku;
+ package com.linche0419.gomoku;
 
 /**
  * 评分贪心 AI：
