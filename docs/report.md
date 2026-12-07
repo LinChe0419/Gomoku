@@ -175,7 +175,25 @@ AI 落子前使用 `Timer` 延迟 800ms，并更新状态栏为"AI 思考中…"
 
 ### 5.3 运行截图
 
-> TODO：在 `screenshots/` 目录添加截图，并在此处引用。
+#### 主界面
+
+![主界面](../screenshots/main_menu.png)
+
+#### 人机对战进行中
+
+![人机对战](../screenshots/pve_game.png)
+
+#### 胜利提示
+
+![胜利提示](../screenshots/win_dialog.png)
+
+#### 奶龙模式
+
+![奶龙模式](../screenshots/nailong_mode.png)
+
+#### 奶龙模式 · 背景变化
+
+![奶龙模式背景变化](../screenshots/nailong_background_change.png)
 
 ---
 

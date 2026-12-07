@@ -120,15 +120,25 @@ Gomoku/
 
 ## 📸 运行截图
 
-> TODO：在此添加游戏截图（棋盘、人机对战、奶龙模式等）
+### 主界面
 
-<!--
-建议截图：
-1. 主界面（空棋盘）
-2. 人机对战进行中
-3. 胜利提示
-4. 奶龙模式（初始 / 胜利背景）
--->
+![主界面](screenshots/main_menu.png)
+
+### 人机对战进行中
+
+![人机对战](screenshots/pve_game.png)
+
+### 胜利提示
+
+![胜利提示](screenshots/win_dialog.png)
+
+### 🐉 奶龙模式
+
+![奶龙模式](screenshots/nailong_mode.png)
+
+### 奶龙模式 · 背景变化
+
+![奶龙模式背景变化](screenshots/nailong_background_change.png)
 
 ---
 
