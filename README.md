@@ -132,18 +132,18 @@ Gomoku/
 
 ---
 
-## 🎨 素材来源
+## 🎨 素材来源与版权说明
 
-> TODO：补充音效与背景图片的来源、作者与许可协议。
->
-> 教授要求：使用他人或网络公开素材时，必须在 README、参考文献和源代码中明确标注来源。
+> 本项目为课程学习用途，以下素材均**非商业使用**，版权归原权利人所有。
 
-| 素材 | 文件 | 来源 / 许可 |
+| 素材 | 文件 | 来源 / 版权说明 |
 |---|---|---|
-| 落子音效 | `res/sounds/place.wav` | 待补充 |
-| 黑棋胜利音效 | `res/sounds/black_win.wav` | 待补充 |
-| 白棋胜利音效 | `res/sounds/white_win.wav` | 待补充 |
-| 奶龙模式背景 ×4 | `res/images/*.png` | 待补充 |
+| 落子音效 | `res/sounds/place.wav` | 截取自游戏《明日方舟》角色「望」的音效。版权归上海鹰角网络科技有限公司（Hypergryph）所有。 |
+| 白棋胜利音效 | `res/sounds/white_win.wav` | Bilibili 视频《Original version of Nai Long laughing his guts out》（BV1auFZzaE4W）：https://b23.tv/QjVOmFE 。版权归原作者所有。 |
+| 黑棋胜利音效 | `res/sounds/black_win.wav` | Bilibili 视频《🥳kkr：⚡️‌Friend's Wine🍺DJ Full Version⚡️‌》：https://b23.tv/ybctDPI 。版权归原作者所有。 |
+| 奶龙模式背景 ×4 | `res/images/nailong_*.png` | 网络流传的「奶龙」表情包素材，原始作者与许可协议无法确认。版权归原权利人所有。 |
+
+> 如需将本项目用于商业用途，请自行替换上述素材。
 
 ---
 

@@ -20,6 +20,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * 棋盘面板：负责棋盘绘制、落子、回合控制与游戏流程。
+ *
+ * 素材来源（仅用于课程学习，非商业用途）：
+ * - 落子音效：游戏《明日方舟》角色「望」，版权归上海鹰角网络科技有限公司所有
+ * - 黑棋胜利音效：Bilibili 视频 https://b23.tv/ybctDPI，版权归原作者所有
+ * - 白棋胜利音效：Bilibili 视频 https://b23.tv/QjVOmFE，版权归原作者所有
+ * - 奶龙模式背景图：网络表情包素材，原始作者与许可无法确认，版权归原权利人所有
+ */
 public class BoardPanel extends JPanel {
 
 	public static final int BOARD_SIZE = 15;   // 15 路棋盘

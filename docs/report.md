@@ -210,7 +210,10 @@ AI 落子前使用 `Timer` 延迟 800ms，并更新状态栏为"AI 思考中…"
 1. Oracle. *Java Platform, Standard Edition Documentation*. https://docs.oracle.com/en/java/
 2. Oracle. *Trail: Creating a GUI With Swing*. https://docs.oracle.com/javase/tutorial/uiswing/
 3. Russell, S., & Norvig, P. *Artificial Intelligence: A Modern Approach*. Pearson.
-4. 音效与背景图片素材来源：待补充（需注明作者与许可协议）。
+4. 上海鹰角网络科技有限公司.《明日方舟》角色「望」音效素材（落子音效）。版权归原作者所有，仅用于课程学习。
+5. Bilibili 视频：《Original version of Nai Long laughing his guts out》（BV1auFZzaE4W），https://b23.tv/QjVOmFE（白棋胜利音效来源）。
+6. Bilibili 视频：《🥳kkr：⚡️‌Friend's Wine🍺DJ Full Version⚡️‌》，https://b23.tv/ybctDPI（黑棋胜利音效来源）。
+7. 「奶龙」网络表情包素材（奶龙模式背景图），原始作者与许可协议无法确认，版权归原权利人所有，仅用于课程学习。
 
 ---
 
