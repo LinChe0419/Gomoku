@@ -71,7 +71,9 @@ Gomoku/
 │   └── images/            # 奶龙模式背景图
 ├── docs/
 │   ├── uml.md             # UML 类图（Mermaid）
-│   └── report.md          # 项目报告
+│   ├── report.md          # 项目报告
+│   ├── code_authorship.md # 代码归属说明
+│   └── video_script.md    # 演示视频讲解稿
 ├── screenshots/           # 运行截图
 ├── .classpath
 ├── .project
