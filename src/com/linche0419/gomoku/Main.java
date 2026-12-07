@@ -1,6 +1,7 @@
 package com.linche0419.gomoku;
 
 import javax.swing.BorderFactory;
+import javax.swing.JOptionPane;
 import javax.swing.ButtonGroup;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -54,10 +55,20 @@ public class Main {
 		undoItem.addActionListener(e -> boardPanel.undo());
 
 		JMenuItem exitItem = new JMenuItem("退出");
+		
 		exitItem.addActionListener(e -> System.exit(0));
-
+		JMenuItem aboutItem = new JMenuItem("关于");
+		aboutItem.addActionListener(e -> JOptionPane.showMessageDialog(
+				frame,
+				"五子棋 Gomoku\n"
+				+ "作者：LinChe0419\n"
+				+ "2026 学年度第二学期 Java 程序设计期末项目",
+				"关于",
+				JOptionPane.INFORMATION_MESSAGE));
 		gameMenu.add(restartItem);
 		gameMenu.add(undoItem);
+		gameMenu.addSeparator();
+		gameMenu.add(aboutItem);
 		gameMenu.addSeparator();
 		gameMenu.add(exitItem);
 
